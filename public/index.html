@@ -77,6 +77,18 @@ function setUrl(q){try{history.replaceState(null,"",location.pathname+q)}catch(e
 function tk(n){return "A"+String(n).padStart(3,"0")}
 function $(i){return document.getElementById(i)}
 function setSms(t){$("sms").innerHTML=t?'<div class="sms"><b>Smart Queue · now</b>'+t+'</div>':"";clearTimeout(setSms.t);if(t)setSms.t=setTimeout(function(){setSms("")},6000)}
+var AC=null,snd=true;try{snd=localStorage.getItem("sq-snd")!=="off"}catch(e){}
+function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+function chime(){
+  if(!AC)return;var t=AC.currentTime;
+  [0,.45,.9].forEach(function(d){[880,1175].forEach(function(f,i){
+    var o=AC.createOscillator(),g=AC.createGain(),s=t+d+i*.14;
+    o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.35);
+    o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.4)})});
+}
+function alertCalled(){if(!snd)return;chime();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}}
+document.addEventListener("pointerdown",unlock);
 function api(p,o){return fetch(p,o).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})})}
 
 function draw(st){
@@ -93,6 +105,7 @@ function draw(st){
     h=head+SV[i.s].n+'</span></div><div class="big"><small>Your number</small><span class="num">'+tk(i.no)+'</span><span class="pill">'+(a===0?"You’re next":"Waiting")+'</span></div>'
     +'<div class="two"><div class="stat"><div>People ahead</div><div>'+a+'</div></div><div class="stat"><div>Est. wait</div><div>'+(a===0?"<1":a*3)+' min</div></div></div>'
     +'<div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="note">We’ll message you when you’re 2 people away. Reopen this page on this phone to see your place. You don’t need to stand in line.</p></div>'
+    +'<button class="mini" data-act="snd" style="align-self:flex-start" aria-pressed="'+snd+'">Alert sound: '+(snd?"on":"off")+'</button>'
     +'<button class="ghost" data-act="leave">Leave queue</button>';
   }else if(st==="called"){
     h=head+SV[i.s].n+'</span></div><div class="big"><small>Your number</small><span class="num">'+tk(i.no)+'</span><span class="pill go">Your turn</span></div>'
@@ -105,8 +118,8 @@ function draw(st){
 function render(){
   var st=!tok?"join":missing?"missing":!info?"load":info.st==="waiting"?"ticket":info.st;
   if(st==="ticket"){ui.start=Math.max(ui.start,info.ahead);if(info.ahead<=2&&!ui.nf){ui.nf=true;setSms("You’re "+(info.ahead===0?"next":info.ahead+" people away")+". Please head to the counter area.")}}
-  if(st==="called"&&ui.prev==="ticket")setSms("Your number "+tk(info.no)+" is being called. Please go to Counter 2.");
-  ui.prev=st;
+  if(st==="called"&&ui.prev==="ticket"){setSms("Your number "+tk(info.no)+" is being called. Please go to Counter 2.");alertCalled()}
+  ui.prev=st;document.title=st==="called"?"Your turn! "+tk(info.no):"Smart Queue – Demo Café";
   var sig=st+"|"+(info?info.ahead+"|"+info.no:"")+"|"+tok;
   if(sig!==ui.sig){ui.sig=sig;draw(st)}
 }
@@ -125,7 +138,8 @@ document.addEventListener("click",function(e){
       setSms(ph?"Ticket "+tk(r.j.no)+" confirmed. We’ll text "+ph+" when it’s almost your turn.":"Ticket "+tk(r.j.no)+" confirmed.");
       render();poll();
     }).catch(function(){setSms("No connection. Please try again.");b.disabled=false});
-  }else if(a==="leave"){api("/api/t/"+tok+"/leave",{method:"POST"}).then(poll)}
+  }else if(a==="snd"){snd=!snd;try{localStorage.setItem("sq-snd",snd?"on":"off")}catch(x){}if(snd){unlock();chime()}ui.sig="";render()}
+  else if(a==="leave"){api("/api/t/"+tok+"/leave",{method:"POST"}).then(poll)}
   else if(a==="again"){tok=null;info=null;missing=false;keep(null);setUrl("");ui.sig="";ui.prev="";setSms("");render()}
 });
 document.addEventListener("input",function(e){if(e.target.id==="ph")ui.ph=e.target.value});
