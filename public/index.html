@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Smart Queue – Demo Café</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F7F7F5;--card:#fff;--ink:#16181D;--mute:#5B6068;--line:#E3E3DE;--line2:#D2D2CC;--brand:#0B6B58;--brandbg:#E3F1EC;--onbrand:#fff;--frame:#16181D}
+@media (prefers-color-scheme:dark){:root{--bg:#101412;--card:#181D1B;--ink:#F1F3F2;--mute:#A4ABA8;--line:#2A312E;--line2:#3A4340;--brand:#3FBF9F;--brandbg:#173A31;--onbrand:#06201A;--frame:#2A312E}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:430px;margin:0 auto;padding:24px 20px 40px}
+.hint{margin:16px 4px 0;color:var(--mute);font-size:13px;line-height:1.5;text-align:center}
+.phone{width:100%;height:800px;border:8px solid var(--frame);border-radius:40px;background:var(--bg);overflow:hidden;position:relative}
+@media(max-width:480px){.wrap{padding:0}.phone{border:0;border-radius:0;height:100vh;height:100dvh}.hint{display:none}}
+.screen{height:100%;padding:28px 24px 24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--brand)}
+.brand .r{margin-left:auto;font-weight:400;color:var(--mute)}
+h2{margin:0;font-size:32px;line-height:1.15;font-weight:700}
+.sub{margin:8px 0 0;color:var(--mute);font-size:16px;line-height:1.5}
+.opt{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 16px;border:2px solid var(--line);background:var(--card);border-radius:14px;font-size:16px;font-weight:500;cursor:pointer}
+.opt.on{border-color:var(--brand);background:var(--brandbg)}
+.opt input{accent-color:var(--brand);width:18px;height:18px}
+.opt .t{margin-left:auto;color:var(--mute);font-size:14px;font-weight:400}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:14px;font-weight:500}
+.field input{height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.cta{margin-top:auto;height:56px;border:0;border-radius:14px;background:var(--brand);color:var(--onbrand);font-size:17px;font-weight:600;flex:none}
+.ghost{margin-top:auto;height:56px;border:2px solid var(--line2);border-radius:14px;background:transparent;font-size:17px;font-weight:600;flex:none}
+.big{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.big small{font-size:14px;color:var(--mute);font-weight:500}
+.num{font-size:76px;line-height:1;font-weight:700;letter-spacing:-2px}
+.pill{padding:6px 14px;border-radius:999px;background:var(--brandbg);color:var(--brand);font-size:14px;font-weight:600}
+.pill.go{background:var(--brand);color:var(--onbrand)}
+.two{display:flex;gap:12px;flex:none}
+.stat{flex:1;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.stat div:first-child{font-size:14px;color:var(--mute)}
+.stat div:last-child{font-size:30px;font-weight:700;margin-top:4px}
+.bar{height:8px;border-radius:4px;background:var(--line)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--brand);transition:width .4s}
+.note{margin:10px 0 0;color:var(--mute);font-size:15px;line-height:1.5}
+.qr{display:flex;gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;flex:none}
+.qrbox{width:112px;height:112px;flex:none;background:#fff;border-radius:8px;padding:4px}
+.qrbox svg{display:block;width:100%;height:100%}
+.qr b{font-size:15px}
+.qr p{margin:4px 0 10px;color:var(--mute);font-size:13px;line-height:1.45}
+.mini{height:36px;padding:0 14px;border:2px solid var(--line2);border-radius:10px;background:transparent;font-size:14px;font-weight:600}
+.lk{display:block;width:100%;margin-top:8px;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font:inherit;font-size:12px}
+.sms{position:absolute;left:12px;right:12px;top:12px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
+.sms b{display:block;font-size:12px;opacity:.75;font-weight:600;margin-bottom:2px}
+
+.gate{max-width:360px;margin:12vh auto;display:flex;flex-direction:column;gap:12px}
+.gate h1{margin:0;font-size:28px}.gate p{margin:0;color:var(--mute)}
+.gate label{font-size:14px;font-weight:500}
+.gate input{height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.gate .cta{margin-top:6px}.gate .err{color:#B3261E;min-height:1.4em}
+@media (prefers-color-scheme:dark){.gate .err{color:#F2B8B5}}
+[hidden]{display:none!important}
+@media print{.wrap>*:not(#app),.dash>*:not(#qrcard){display:none!important}.mini{display:none}.qr{border:0}.qrbox{width:320px;height:320px}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="phone"><div id="sms" aria-live="polite"></div><div class="screen" id="screen"></div></div></div>
+<script>
+var SV={g:{n:"General enquiry",m:6},p:{n:"Payments",m:12},a:{n:"Appointments",m:3}};
+var tok=new URLSearchParams(location.search).get("t");
+try{tok=tok||localStorage.getItem("sq-tok")}catch(e){}
+var info=null,missing=false,ui={sel:"g",ph:"",sig:"",prev:"",nf:false,start:0};
+function keep(v){try{v?localStorage.setItem("sq-tok",v):localStorage.removeItem("sq-tok")}catch(e){}}
+function setUrl(q){try{history.replaceState(null,"",location.pathname+q)}catch(e){}}
+function tk(n){return "A"+String(n).padStart(3,"0")}
+function $(i){return document.getElementById(i)}
+function setSms(t){$("sms").innerHTML=t?'<div class="sms"><b>Smart Queue · now</b>'+t+'</div>':"";clearTimeout(setSms.t);if(t)setSms.t=setTimeout(function(){setSms("")},6000)}
+function api(p,o){return fetch(p,o).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})})}
+
+function draw(st){
+  var h="",head='<div class="brand"><span class="dot"></span>Smart Queue<span class="r">',i=info;
+  if(st==="load"){h=head+'Demo Café</span></div><p class="sub">Loading your ticket…</p>'}
+  else if(st==="join"){
+    h=head+'Demo Café</span></div><div><h2>Join the queue</h2><p class="sub">Pick a service. We’ll message you when it’s almost your turn.</p></div>'
+    +'<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><legend style="position:absolute;left:-9999px">Service</legend>'
+    +Object.keys(SV).map(function(k){return '<label class="opt'+(ui.sel===k?' on':'')+'"><input type="radio" name="s" value="'+k+'"'+(ui.sel===k?' checked':'')+'>'+SV[k].n+'<span class="t">~'+SV[k].m+' min</span></label>'}).join("")
+    +'</fieldset><div class="field"><label for="ph">Mobile number (optional, not stored)</label><input id="ph" type="tel" placeholder="e.g. 0912 345 678" value="'+ui.ph.replace(/[^\d+ ]/g,"")+'"></div>'
+    +'<button class="cta" data-act="join">Get my ticket</button>';
+  }else if(st==="ticket"){
+    var a=i.ahead,pct=ui.start>0?Math.max(8,Math.round((1-a/ui.start)*100)):100;
+    h=head+SV[i.s].n+'</span></div><div class="big"><small>Your number</small><span class="num">'+tk(i.no)+'</span><span class="pill">'+(a===0?"You’re next":"Waiting")+'</span></div>'
+    +'<div class="two"><div class="stat"><div>People ahead</div><div>'+a+'</div></div><div class="stat"><div>Est. wait</div><div>'+(a===0?"<1":a*3)+' min</div></div></div>'
+    +'<div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="note">We’ll message you when you’re 2 people away. Reopen this page on this phone to see your place. You don’t need to stand in line.</p></div>'
+    +'<button class="ghost" data-act="leave">Leave queue</button>';
+  }else if(st==="called"){
+    h=head+SV[i.s].n+'</span></div><div class="big"><small>Your number</small><span class="num">'+tk(i.no)+'</span><span class="pill go">Your turn</span></div>'
+    +'<p class="note" style="text-align:center;font-size:18px;color:var(--ink);font-weight:600">Please go to Counter 2</p><button class="ghost" data-act="again">Done · join again</button>';
+  }else{
+    h=head+'Demo Café</span></div><div><h2>'+(st==="left"?"You left the queue":"Ticket not found")+'</h2><p class="sub">'+(st==="left"?"No problem. You can rejoin any time.":"This ticket is no longer available. Join again to get a new one.")+'</p></div><button class="cta" data-act="again">Join the queue</button>';
+  }
+  $("screen").innerHTML=h;
+}
+function render(){
+  var st=!tok?"join":missing?"missing":!info?"load":info.st==="waiting"?"ticket":info.st;
+  if(st==="ticket"){ui.start=Math.max(ui.start,info.ahead);if(info.ahead<=2&&!ui.nf){ui.nf=true;setSms("You’re "+(info.ahead===0?"next":info.ahead+" people away")+". Please head to the counter area.")}}
+  if(st==="called"&&ui.prev==="ticket")setSms("Your number "+tk(info.no)+" is being called. Please go to Counter 2.");
+  ui.prev=st;
+  var sig=st+"|"+(info?info.ahead+"|"+info.no:"")+"|"+tok;
+  if(sig!==ui.sig){ui.sig=sig;draw(st)}
+}
+function poll(){
+  if(!tok){render();return}
+  api("/api/t/"+tok).then(function(r){if(r.s===404){missing=true;info=null}else if(r.s===200){missing=false;info=r.j}render()}).catch(function(){});
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
+  if(a==="join"){
+    b.disabled=true;
+    api("/api/join",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({s:ui.sel})}).then(function(r){
+      if(r.s!==201){setSms(r.j.error||"Something went wrong. Please try again.");b.disabled=false;return}
+      tok=r.j.tok;keep(tok);setUrl("?t="+tok);info=null;missing=false;ui.start=0;ui.nf=false;ui.sig="";
+      var ph=ui.ph.replace(/[^\d+ ]/g,"").trim();
+      setSms(ph?"Ticket "+tk(r.j.no)+" confirmed. We’ll text "+ph+" when it’s almost your turn.":"Ticket "+tk(r.j.no)+" confirmed.");
+      render();poll();
+    }).catch(function(){setSms("No connection. Please try again.");b.disabled=false});
+  }else if(a==="leave"){api("/api/t/"+tok+"/leave",{method:"POST"}).then(poll)}
+  else if(a==="again"){tok=null;info=null;missing=false;keep(null);setUrl("");ui.sig="";ui.prev="";setSms("");render()}
+});
+document.addEventListener("input",function(e){if(e.target.id==="ph")ui.ph=e.target.value});
+document.addEventListener("change",function(e){if(e.target.name==="s"){ui.sel=e.target.value;ui.sig="";render()}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
+setInterval(poll,2000);render();poll();
+</script>
+</body>
+</html>
