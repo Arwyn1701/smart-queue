@@ -1,0 +1,24 @@
+# Render Blueprint for Smart Queue.
+# Default is the Free plan: fine for demos, but the queue resets whenever the service
+# sleeps (after 15 min with no traffic), restarts or redeploys.
+services:
+  - type: web
+    name: smart-queue
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: STAFF_PIN
+        sync: false            # Render asks you for this when you create the Blueprint
+      - key: DATA_FILE
+        value: /tmp/state.json
+
+    # To keep the queue across restarts and redeploys, use a paid plan with a disk:
+    # 1) change "plan: free" above to "plan: starter"
+    # 2) change DATA_FILE above to /data/state.json
+    # 3) uncomment these lines:
+    # disk:
+    #   name: queue-data
+    #   mountPath: /data
+    #   sizeGB: 1
